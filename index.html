@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>意向確認アプリ｜大きな相談の前に（汎用版）</title>
+<style>
+:root{ --ink:#1b2627; --muted:#5b6b6c; --line:#cfd9d8; --accent:#1d5c63; --soft:#eef4f3; --gold:#a8701a; --goldsoft:#f6ecd9;}
+*{ box-sizing:border-box;}
+body{ margin:0; padding:20px 14px 48px; color:var(--ink); background:#f4f6f5;
+font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif; line-height:1.7;}
+.app{ max-width:680px; margin:0 auto; background:#fff; padding:28px 26px 32px; border:1px solid var(--line); border-radius:10px;}
+h1{ font-size:20px; margin:0 0 2px; color:var(--accent);}
+.sub{ color:var(--muted); font-size:12.5px; margin-bottom:14px;}
+.bar{ height:8px; background:var(--soft); border-radius:4px; overflow:hidden; margin-bottom:6px;}
+.bar i{ display:block; height:100%; background:var(--accent); width:0; transition:width.3s;}
+.stepname{ font-size:12.5px; color:var(--gold); font-weight:600; margin-bottom:16px;}
+h2{ font-size:17px; margin:0 0 6px;}
+p.note{ font-size:13px; color:var(--muted); margin:4px 0 12px;}
+p.ex{ font-size:12.5px; color:var(--gold); margin:2px 0 10px;}
+.checks{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px;}
+.checks label{ display:flex; gap:8px; align-items:flex-start; border:1px solid var(--line); border-radius:8px; padding:9px 10px; font-size:15.5px; cursor:pointer;}
+.checks input{ margin-top:4px;}
+textarea, input[type=text], input[type=date]{ width:100%; border:1px solid var(--line); border-radius:8px; padding:10px 12px; font-size:16.5px; font-family:inherit; margin-bottom:12px; background:#fff; color:var(--ink);}
+textarea{ min-height:74px; resize:vertical;}
+h3{ font-size:14.5px; margin:16px 0 4px; color:var(--accent);}
+.nav{ display:flex; justify-content:space-between; gap:10px; margin-top:20px;}
+button{ border:0; border-radius:8px; padding:12px 20px; font-size:16.5px; cursor:pointer;}
+.next{ background:var(--accent); color:#fff; margin-left:auto;}
+.back{ background:var(--soft); color:var(--ink);}
+.pane{ display:none;}.pane.on{ display:block;}
+.echo{ background:var(--goldsoft); border-radius:8px; padding:12px 14px; font-size:15.5px; margin-bottom:14px; white-space:pre-wrap;}
+.sum h3{ border-left:4px solid var(--accent); padding-left:8px;}
+.sum div{ font-size:15.5px; white-space:pre-wrap; margin-bottom:10px;}
+.blankline{ display:inline-block; min-width:220px; border-bottom:1px solid var(--ink); height:1.2em;}
+.foot{ margin-top:22px; font-size:12px; color:var(--muted); border-top:1px dashed var(--line); padding-top:10px;}
+@media print{
+body{ background:#fff; padding:0;}.app{ border:0; max-width:none;}
+.nav,.bar,.stepname{ display:none;}.pane{ display:none;} #pane-sum{ display:block;}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<h1>意向確認アプリ</h1>
+<div class="sub">大きな相談の前に、自分の「意向」を言葉にするための道具です。保険・補助金・住宅ローン・運用・相続など、相談の種類は問いません。入力した内容はこの端末・このブラウザの中だけで保存され、どこにも送信されません。別の端末やブラウザでは引き継げません。共有の端末で使う場合は、終わったら下の「入力をすべて消す」ボタンで消してください。</div>
+<div class="bar"><i id="barfill"></i></div>
+<div class="stepname" id="stepname"></div>
+
+<section class="pane" data-name="STEP 1 / 7｜何の相談か">
+<h2>何の相談ですか</h2>
+<p class="note">近いものにチェックを入れてください（いくつでも）。全部埋めなくて大丈夫です。</p>
+<div class="checks" id="kinds">
+<label><input type="checkbox" value="保険の相談・見直し">保険の相談・見直し</label>
+<label><input type="checkbox" value="補助金・助成金">補助金・助成金</label>
+<label><input type="checkbox" value="住宅ローン・大きな借り入れ">住宅ローン・大きな借り入れ</label>
+<label><input type="checkbox" value="資産運用">資産運用（NISA・投資信託など）</label>
+<label><input type="checkbox" value="相続・遺言">相続・遺言</label>
+<label><input type="checkbox" value="介護サービス">介護サービス</label>
+<label><input type="checkbox" value="リフォーム・大きな買い物">リフォーム・大きな買い物</label>
+<label><input type="checkbox" value="その他">その他</label>
+</div>
+<h3>きっかけ</h3>
+<p class="note">困りごとや、相談を考え始めた出来事を、分かる範囲で。</p>
+<textarea id="trigger" placeholder="例）若い頃に入った保険が今の自分に合っているか不安になった"></textarea>
+</section>
+
+<section class="pane" data-name="STEP 2 / 7｜今の状態を整理する">
+<h2>今の状態を整理する</h2>
+<p class="note">今どうなっているかが、比べる時の土台になります。既存の契約・利用中の制度・資産の内訳など、分かる範囲で大丈夫です。</p>
+<textarea id="current" placeholder="例）医療保険が1つだけ（古いタイプ）。死亡保険はなし。運用はまだ何もしていない"></textarea>
+</section>
+
+<section class="pane" data-name="STEP 3 / 7｜自分の意向">
+<h2>自分の意向</h2>
+<h3>叶えたいこと</h3>
+<p class="ex">例）補助金なら「設備を入れて何を変えたいか」。住宅ローンなら「月々の返済はいくらまで・何年で」。相続なら「誰に何を残したいか」。</p>
+<textarea id="want" placeholder="叶えたいことを書いてください"></textarea>
+<h3>絶対に避けたいこと</h3>
+<p class="ex">例）「毎月の負担が増えるのは避けたい」「家族に借金を残したくない」「締め切りに間に合わない事態は避けたい」。</p>
+<textarea id="avoid" placeholder="避けたいことを書いてください"></textarea>
+</section>
+
+<section class="pane" data-name="STEP 4 / 7｜条件・期限・金額の枠">
+<h2>条件と制約</h2>
+<p class="note">「これを外すと対象外になる」ものを先に固定します。分からない条件は空欄のままで大丈夫です。相談の場で確認する材料になります。</p>
+<p class="ex">例）補助金なら「使いたい設備・自分で負担できる金額」。住宅ローンなら「頭金・月々の返済の上限」。保険なら「心配していること・保険料の上限」。</p>
+<textarea id="conditions" placeholder="条件・制約を書いてください"></textarea>
+<h3>期限</h3>
+<input type="text" id="deadline" placeholder="例）来月末までに決めたい／急がない">
+<h3>金額の枠</h3>
+<input type="text" id="budget" placeholder="例）月々3万円まで／総額100万円まで">
+</section>
+
+<section class="pane" data-name="STEP 5 / 7｜候補と比較">
+<h2>候補と比較</h2>
+<p class="note">相談の場で、候補が出てきたら理由と一緒に書きます。「なぜこれか」を言葉にできない候補は、まだ比べられていません。</p>
+<h3>候補1</h3>
+<input type="text" id="cand1" placeholder="候補の名前">
+<p class="note" style="margin-bottom:2px">良い点・理由</p>
+<textarea id="cand1good" placeholder="この候補の良い点・自分に合う理由"></textarea>
+<p class="note" style="margin-bottom:2px">注意点・合わない点</p>
+<textarea id="cand1bad" placeholder="この候補の注意点・意向と合わない点"></textarea>
+<h3>候補2</h3>
+<input type="text" id="cand2" placeholder="候補の名前">
+<p class="note" style="margin-bottom:2px">良い点・理由</p>
+<textarea id="cand2good" placeholder="この候補の良い点・自分に合う理由"></textarea>
+<p class="note" style="margin-bottom:2px">注意点・合わない点</p>
+<textarea id="cand2bad" placeholder="この候補の注意点・意向と合わない点"></textarea>
+<h3>相談先に聞きたいこと</h3>
+<textarea id="questions" placeholder="例）金額のシミュレーションを見せてほしい／なぜこれが自分に合うのか聞きたい"></textarea>
+</section>
+
+<section class="pane" data-name="STEP 6 / 7｜最終確認">
+<h2>最終確認</h2>
+<p class="note">決める前に、最初に書いた意向を読み返してください。ズレていたら、決めるのを止めて相談し直して大丈夫です。</p>
+<div class="echo" id="echo-intent">（意向が未入力です）</div>
+<h3>今日の記録</h3>
+<textarea id="decision" placeholder="決めたこと／今日は決めずに持ち帰る、など。見送った候補と理由も残すと、後で役立ちます"></textarea>
+</section>
+
+<section class="pane" data-name="STEP 7 / 7｜サインと次回">
+<h2>確認のサイン</h2>
+<p class="note">内容を確認して、お間違いがなければお名前をご記入ください。</p>
+<h3>確認日</h3>
+<input type="date" id="signdate">
+<h3>お名前</h3>
+<input type="text" id="signname" placeholder="お名前">
+<h2 style="margin-top:22px">次回の日程</h2>
+<p class="note">内容に相違がなければ、次回の説明相談の日程を決めて終わります。</p>
+<h3>次回の日時</h3>
+<input type="text" id="nextdate" placeholder="例）1月10日（土）14時">
+<h3>次回お持ちするもの・説明する内容</h3>
+<input type="text" id="nextcontent" placeholder="例）月々1万円・3万円・5万円のシミュレーション">
+</section>
+
+<section class="pane sum" id="pane-sum" data-name="まとめ｜記録">
+<h2>まとめ（記録）</h2>
+<p class="note">入力した内容の一覧です。印刷するか、ファイルで保存して、相談の記録として保管してください。入力内容は自動でこの端末に保存されるので、閉じて開き直しても続きから使えます。</p>
+<div id="summary"></div>
+<div class="nav">
+<button class="back" id="btn-clear">保存した内容を消す</button>
+<button class="back" id="btn-download">ファイルで保存</button>
+<button class="next" onclick="window.print()">印刷する</button>
+</div>
+</section>
+
+<div class="nav">
+<button class="back" id="btn-sample">入力例を入れて試す</button>
+<button class="back" id="btn-back">戻る</button>
+<button class="next" id="btn-next">次へ</button>
+<button class="back" id="btn-clear2" type="button">入力をすべて消す</button>
+</div>
+
+<div class="foot">
+このアプリは相談の準備のためのもので、特定の商品・制度をお勧めするものではありません。保険の意向確認として使う場合も、保険会社の正式な意向確認書類の代わりにはなりません。正式な手続きは保険会社の書類で行ってください。
+制度や商品の条件は変わるため、最終判断の前に公式の情報で確認してください。
+よく出る言葉：団体信用生命保険（団信）＝住宅ローンを借りた人に万が一があったとき、残りのローンがなくなる保険です。
+</div>
+</div>
+
+<script>
+const panes = [...document.querySelectorAll('.pane')];
+let cur = 0;
+const $ = id => document.getElementById(id);
+function show(i){
+cur = Math.max(0, Math.min(panes.length-1, i));
+panes.forEach((p,j)=>p.classList.toggle('on', j===cur));
+$('stepname').textContent = panes[cur].dataset.name;
+$('barfill').style.width = ((cur+1)/panes.length*100)+'%';
+$('btn-back').style.visibility = cur===0? 'hidden':'visible';
+$('btn-next').textContent = cur===panes.length-2? 'まとめを見る': (cur===panes.length-1? '最初に戻る':'次へ');
+if(cur===5){ // 最終確認：意向を読み返す
+const w=$('want').value.trim(), a=$('avoid').value.trim();
+$('echo-intent').textContent = (w||a)? ('■ 叶えたいこと\n'+(w||'（未入力）')+'\n\n■ 絶対に避けたいこと\n'+(a||'（未入力）')): '（意向が未入力です）';
+}
+if(cur===panes.length-1){ buildSummary();}
+window.scrollTo({top:0});
+}
+function v(id){ return $(id).value.trim();}
+function esc(s){ return s.replace(/</g,'&lt;'); }
+function candText(name, good, bad){
+  const parts=[];
+  if(name) parts.push(name);
+  if(good) parts.push('良い点：'+good);
+  if(bad) parts.push('注意点：'+bad);
+  return parts.join('\n');
+}
+function buildSummary(){
+const kinds=[...document.querySelectorAll('#kinds input:checked')].map(x=>x.value).join('、');
+const rows=[
+['相談の種類', kinds], ['きっかけ', v('trigger')], ['今の状態', v('current')],
+['叶えたいこと', v('want')], ['絶対に避けたいこと', v('avoid')],
+['条件と制約', v('conditions')], ['期限', v('deadline')], ['金額の枠', v('budget')],
+['候補1', candText(v('cand1'), v('cand1good'), v('cand1bad'))], ['候補2', candText(v('cand2'), v('cand2good'), v('cand2bad'))],
+['聞きたいこと', v('questions')], ['今日の記録', v('decision')],
+['次回の内容', v('nextcontent')]
+];
+let html = rows.filter(r=>r[1]).map(r=>'<h3>'+r[0]+'</h3><div>'+esc(r[1])+'</div>').join('') || '<div>（まだ入力がありません）</div>';
+// 最終確認欄は空欄でも必ず出す（紙に手書きで記入できるように）
+const blank = '<span class="blankline">&nbsp;</span>';
+const signRows=[
+['確認日', v('signdate')], ['お名前', v('signname')], ['次回の日時', v('nextdate')]
+];
+html += '<h3 style="margin-top:20px">最終確認</h3>'
+  + '<div>上記の内容を確認しました。</div>'
+  + signRows.map(r=>'<h3>'+r[0]+'</h3><div>'+(r[1]? esc(r[1]) : blank)+'</div>').join('')
+  + '<h3>サイン</h3><div>'+blank+'</div>';
+$('summary').innerHTML = html;
+}
+$('btn-next').onclick = ()=>{
+  if(cur===0 && ![...document.querySelectorAll('#kinds input')].some(x=>x.checked)){ alert('相談の種類を1つ以上選んでください。'); return; }
+  if(cur===2 && !$('want').value.trim()){ alert('「自分の意向」を入力してください。短くて大丈夫です。'); return; }
+  show(cur===panes.length-1? 0: cur+1);
+};
+$('btn-back').onclick = ()=> show(cur-1);
+
+// 端末内への自動保存（外部には送信されない）
+const KEY='ikou-app-v2';
+const fields=['trigger','current','want','avoid','conditions','deadline','budget','cand1','cand1good','cand1bad','cand2','cand2good','cand2bad','questions','decision','signdate','signname','nextdate','nextcontent'];
+function save(){
+  const data={};
+  fields.forEach(id=>data[id]=v(id));
+  data.kinds=[...document.querySelectorAll('#kinds input:checked')].map(x=>x.value);
+  try{ localStorage.setItem(KEY, JSON.stringify(data)); }catch(e){}
+}
+function restore(){
+  try{
+    const data=JSON.parse(localStorage.getItem(KEY)||'null'); if(!data) return;
+    fields.forEach(id=>{ if(data[id]) $(id).value=data[id]; });
+    (data.kinds||[]).forEach(k=>{ const box=[...document.querySelectorAll('#kinds input')].find(x=>x.value===k); if(box) box.checked=true; });
+  }catch(e){}
+}
+document.querySelectorAll('textarea,input').forEach(el=>el.addEventListener('input', save));
+document.querySelectorAll('#kinds input').forEach(el=>el.addEventListener('change', save));
+
+$('btn-download').onclick = ()=>{
+  buildSummary();
+  const text='意向確認の記録\n\n'+$('summary').innerText;
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));
+  a.download='意向確認の記録.txt'; a.click(); URL.revokeObjectURL(a.href);
+};
+function clearAll(){
+  if(!confirm('この端末に保存した入力内容を全部消します。よろしいですか？')) return;
+  try{ localStorage.removeItem(KEY); }catch(e){}
+  location.reload();
+}
+$('btn-clear').onclick = clearAll;
+$('btn-clear2').onclick = clearAll;
+$('btn-sample').onclick = ()=>{
+  const hasInput = fields.some(id=>v(id)) || document.querySelectorAll('#kinds input:checked').length>0;
+  const msg = hasInput
+    ? '入力済みの内容が、入力例で上書きされます。よろしいですか？（入力例はあくまで例です。自分の内容に書き換えてください）'
+    : '入力例を入れます。これは例です。自分の内容に書き換えてください。例のまま保存されます。';
+  if(!confirm(msg)) return;
+  const sample={
+    trigger:'年を重ねてきて、若い頃に入った保険が今の自分に合っているか見直したくなった。NISAと変額保険も気になっている',
+    current:'医療保険が1つだけ（14日以上の入院で一時金が出る古いタイプ。金額は15万か20万でうろ覚え）。死亡保険はなし。運用はまだ何もしていない',
+    want:'入院への備えを今の医療の実態に合う形にしたい／老後のお金を70歳以降に使う想定で準備したい／家族に残す分は葬式代くらいが目安',
+    avoid:'運用はなるべく減らない形がいい／内容が備わっていないのに保険料だけ高いのは避けたい',
+    conditions:'保険料は、内容がきちんと備わるなら相応の負担は受け入れる。使うのは70歳以降、期間は長く取れる',
+    deadline:'急がない（次回シミュレーションを見てから）',
+    budget:'シミュレーションを見てから決める',
+    cand1:'NISAで少しずつ積み立て', cand1good:'非課税の枠が使える。期間が長く取れるので意向と両立しやすい', cand1bad:'値動きがあるため、短い期間では元本を割ることもある',
+    cand2:'変額保険', cand2good:'保障と運用が一緒になっている', cand2bad:'運用成果で金額が上下し減ることもあり、「なるべく減らない方がいい」という意向とは相性が良くない',
+    questions:'月々1万円・3万円・5万円のシミュレーションを見せてほしい',
+    decision:'今日は契約せず、方向性だけ確認。金額の枠はシミュレーションを見てから決める',
+    signname:'', nextdate:'', nextcontent:'月々1万円・3万円・5万円のシミュレーション'
+  };
+  fields.forEach(id=>{ if(sample[id]!=null) $(id).value=sample[id]; });
+  ['保険の相談・見直し','資産運用（NISA・投資信託など）'].forEach(k=>{ const box=[...document.querySelectorAll('#kinds input')].find(x=>x.value===k); if(box) box.checked=true; });
+  save();
+  show(panes.length-1);
+};
+restore();
+show(0);
+</script>
+</body>
+</html>
